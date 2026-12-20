@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import accuracy_score, roc_auc_score, classification_report
+from sklearn.metrics import accuracy_score, roc_auc_score
 
 st.set_page_config(page_title="Employee Attrition Predictor", layout="wide")
 st.title("Employee Attrition Predictive Modeling")
@@ -16,7 +16,9 @@ st.markdown("Predict employee turnover using **Decision Trees** and **Random For
 @st.cache_data
 def load_data():
     path = "data/employee_data.csv" if os.path.exists("data/employee_data.csv") else "employee_data.csv"
-    df = pd.read_csv(path)
+    df = pd.read_csv(path).dropna()
+    df["department"] = df["department"].astype(str)
+    df["salary"] = df["salary"].astype(str)
     return df
 
 @st.cache_resource
@@ -65,7 +67,7 @@ monthly_hours = st.sidebar.slider("Average Monthly Hours", 96, 310, 200)
 tenure = st.sidebar.slider("Years at Company", 2, 10, 3)
 work_accident = st.sidebar.selectbox("Work Accident", [0, 1], format_func=lambda x: "Yes" if x else "No")
 promotion = st.sidebar.selectbox("Promotion in Last 5 Years", [0, 1], format_func=lambda x: "Yes" if x else "No")
-department = st.sidebar.selectbox("Department", sorted(df["department"].unique()))
+department = st.sidebar.selectbox("Department", sorted(df["department"].dropna().astype(str).unique()))
 salary = st.sidebar.selectbox("Salary Tier", ["low", "medium", "high"])
 
 # Build input row matching encoded columns
